@@ -1,10 +1,34 @@
-# chemcalc.py - Chemical Engineerimg Calculator
-# Author: [Onyebuchi Favour Chioma] | Week 1 portfolio project
+"""
+# chemcalc.py - Chemical Engineering Calculator
+# Author: Onyebuchi Favour Chioma
+# Week 1 Portfolio Project
+
+
+Features:
+- Temperature Conversion
+- Pressure Conversion
+- Ideal Gas Law Calculator
+- Concentration Calculator
+- Safety Level Checker
+"""
+
+from colorama import Fore, Style, init
+GAS_CONSTANT = 8.314  # J/(mol·K)
+
+init(autoreset=True)
+
+def get_float(prompt):
+    """Safely get a numeric input from the user."""
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Numbers only. Please try again.")
 
 def display_menu():
     """Display the main calculator menu."""
-    print("=" * 50)
-    print("    CHEMCALC - Engineering Calculator")
+    print("\n" + "=" * 50)
+    print("      CHEMCALC - Engineering Calculator")
     print("=" * 50)
     print("1. Temperature Conversion (C/F/K)")
     print("2. Pressure Conversion (atm/kPa/bar)")
@@ -13,103 +37,160 @@ def display_menu():
     print("5. Safety Level Checker")
     print("6. Exit")
     print("-" * 50)
-def celsius_to_all(celsius):
-    """Convert celsius to F and K"""
-    f = (celsius * 9/5) + 32
-    k = celsius + 273.15
-    return f, k
-def Ideal_Gas(P, V, n, T):
-    """Solve PV = nRT for unknown (pass 1) for unknown."""
-    R = 8.314 #J/(mol * K)
-    if P == 0: return (n * R * T) / V
-    if V == 0: return (n * R * T) / P
-    if n == 0: return (P * V) / (R * T)
-    if T == 0: return (P * V) / (R * T)
+
+def convert_temperature():
+    """Convert temperatures between Celsius, Fahrenheit and Kelvin."""
+    value = get_float("Enter temperature value: ")
+    unit = input("Enter unit (C/F/K): ").upper()
+
+
+    if unit == "C":
+        f = (value * 9 / 5) + 32
+        k = value + 273.15
+        print(f"{value}°C = {f:.2f}°F")
+        print(f"{value}°C = {k:.2f} K")
+
+    elif unit == "F":
+        c = (value - 32) * 5 / 9
+        k = c + 273.15
+        print(f"{value}°F = {c:.2f}°C")
+        print(f"{value}°F = {k:.2f} K")
+
+    elif unit == "K":
+        c = value - 273.15
+        f = (c * 9 / 5) + 32
+        print(f"{value} K = {c:.2f}°C")
+        print(f"{value} K = {f:.2f}°F")
+
+    else:
+        print("Invalid unit. Use C, F, or K.")
+
+
+def pressure_conversion():
+    """Convert pressure units."""
+    value = get_float("Enter pressure value: ")
+    unit = input("Enter unit (atm/kPa/bar): ").lower()
+
+    if unit == "atm":
+      print(f"{value} atm = {value * 101.325:.2f} kPa")
+      print(f"{value} atm = {value * 1.01325:.2f} bar")
+
+    elif unit == "kpa":
+      print(f"{value} kPa = {value / 101.325:.4f} atm")
+      print(f"{value} kPa = {value / 100:.4f} bar")
+
+    elif unit == "bar":
+      print(f"{value} bar = {value / 1.01325:.4f} atm")
+      print(f"{value} bar = {value * 100:.2f} kPa")
+
+    else:
+      print("Invalid unit. Use atm, kPa, or bar.")
+
+def ideal_gas():
+    """Solve the Ideal Gas Law."""
+
+    unknown = input("Which variable is unknown? (P, V, n, T): ").upper()
+
+    if unknown == "P":
+      V = get_float("Volume (m³): ")
+      n = get_float("Moles (mol): ")
+      T = get_float("Temperature (K): ")
+      if V == 0:
+       print("Volume cannot be zero.")
+       return
+      P = (n * GAS_CONSTANT * T) / V
+      print(f"Pressure = {P:.2f} Pa")
+
+    elif unknown == "V":
+      P = get_float("Pressure (Pa): ")
+      n = get_float("Moles (mol): ")
+      T = get_float("Temperature (K): ")
+      if P == 0:
+        print("Pressure cannot be zero.")
+        return
+      V = (n * GAS_CONSTANT * T) / P
+      print(f"Volume = {V:.4f} m³")
+
+    elif unknown == "N":
+      P = get_float("Pressure (Pa): ")
+      V = get_float("Volume (m³): ")
+      T = get_float("Temperature (K): ")
+      if T == 0:
+        print("Temperature cannot be zero.")
+        return
+      n = (P * V) / (GAS_CONSTANT * T)
+      print(f"Moles = {n:.4f} mol")
+
+    elif unknown == "T":
+      P = get_float("Pressure (Pa): ")
+      V = get_float("Volume (m³): ")
+      n = get_float("Moles (mol): ")
+      if n == 0:
+        print("Moles cannot be zero.")
+        return
+      T = (P * V) / (n * GAS_CONSTANT)
+      print(f"Temperature = {T:.2f} K")
+
+    else:
+      print("Invalid option.")
+
+def concentration():
+    """Calculate concentration using C = n/V."""
+    n = get_float("Number of moles (mol): ")
+    V = get_float("Volume (L): ")
+
+    if V == 0:
+      print("Volume cannot be zero.")
+      return
+
+    C = n / V
+    print(f"Concentration = {C:.4f} mol/L")
+
+def safety_checker():
+    """Simple safety level checker."""
+    temperature = get_float("Enter process temperature (°C): ")
+
+    if temperature < 50:
+      print(Fore.GREEN + "SAFE")
+
+    elif temperature < 100:
+      print(Fore.YELLOW + "WARNING")
+
+    else:
+      print(Fore.RED + "DANGER")
+
+    print(Style.RESET_ALL)
+
 
 def main():
-    """Main program loop"""
+    """Main program loop."""
     while True:
         display_menu()
         choice = input("Select (1 - 6): ").strip()
-        if choice == "6":
-            print("Goodbye!")
+
+        if choice == "1":
+            convert_temperature()
+
+        elif choice == "2":
+            pressure_conversion()
+
+        elif choice == "3":
+            ideal_gas()
+
+        elif choice == "4":
+            concentration()
+
+        elif choice == "5":
+            safety_checker()
+
+        elif choice == "6":
+            print("Thank you for using ChemCalc.")
             break
-        # Add each option here...
-        input("\n Press Enter to continue...")
+
+        else:
+            print("Invalid selection.")
+
+        input("\nPress Enter to continue...")
+
 if __name__ == "__main__":
     main()
-
-
-def convert_temperature():
-    """Convert temperature between celsius, fahrenheit, and kelvin."""
-    value = float(input("Enter a value: "))
-    unit = (input("Enter a unit. (C/F/K): "))
-    if unit == "C":
-        fahrenheit = (value * 9/5) + 32
-        kelvin = value + 273.15
-        print(f"{value}℃ = {fahrenheit}°F")
-        print(f"{value}℃ = {kelvin}K")
-    elif unit == "F":
-        celsius = (value - 32) * 5/9
-        kelvin = celsius + 273.15
-        print(f"{value}°F = {celsius:.2f}℃")
-        print(f"{value}°F = {kelvin:.2f}K")
-    elif unit == "K":
-        celsius = value - 273.15
-        fahrenheit = (celsius * 9/5) + 32
-        print(f"{value}K = {celsius:.2f}℃")
-        print(f"{value}K = {fahrenheit:.2f}°F")
-    else:
-        print("Invalid unit. Input (C, F, or K) as a unit")
-convert_temperature()
-
-
-def Ideal_gas():
-    R = 8.314
-    """Ideal Gas Calculator (Handle P, V, n, T)"""
-    unknown = input("Which variable is unknown? (P, V, n, T): ").upper()
-    if unknown == "P":
-        V = float(input("Volume (L): "))
-        n = float(input("Moles (n): "))
-        T = float(input("Temperature (K): "))
-        P = (n * R * T) / V
-        print(f"Pressure = {P:.2f}atm")
-    elif unknown == "V":
-        P = float(input("Pressure (atm): "))
-        n = float(input("Moles (n): "))
-        T = float(input("Temperature (K): "))
-        V = (n * R * T) / P
-        print(f"Volume = {V:.2f}L")
-    elif unknown == "N":
-        P = float(input("Pressure (atm): "))
-        T = float(input("Temperature (K): "))
-        V = float(input("Volume (L): "))
-        n = (P * V) / (R * T)
-        print(f"Moles = {n}: ")
-    elif unknown == "T":
-        P = float(input("Pressure (atm): "))
-        V = float(input("Volume (V): "))
-        n = float(input("Moles (n): "))
-        T = (n * R) / (P * V)
-        print(f"Temperature = {T}: ")
-    else:
-        print("Invalid choice. Select a valid variable")
-Ideal_gas()
-while True:
-    try:
-        value = float(input("Enter a valid number: "))
-        break
-    
-    except ValueError:
-        print("Numbers only. Try again.")
-print("Valid input received.")
-
-# pip install colorama
-
-from colorama import Fore, Style
-
-print(Fore.GREEN + "System Safe")
-print(Fore.YELLOW + "Warning")
-print(Fore.RED + "Danger")
-
-print(Style.RESET_ALL)
